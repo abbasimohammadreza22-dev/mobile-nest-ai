@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MobileNest | موبایل نست</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma,sans-serif}
+body{background:#f1f2f5}
+.top{background:#111;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{font-size:20px}.top span{color:#facc15}
+.cartBtn{background:#facc15;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.search{padding:10px;background:#fff}.search input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd}
+.cats{display:flex;gap:8px;overflow:auto;padding:10px;background:#fff}
+.cats button{white-space:nowrap;padding:8px 16px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.cats button.active{background:#111;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:#fff;border-radius:16px;overflow:hidden}
+.card img{width:100%;height:140px;object-fit:cover}
+.b{padding:10px}.b h3{font-size:14px;height:36px}
+.price{color:#16a34a;font-weight:bold}.old{color:#aaa;text-decoration:line-through;font-size:12px}
+.add{width:100%;margin-top:8px;background:#ef4444;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;cursor:pointer}
+#drawer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}
+.box{background:#fff;max-width:480px;margin:40px auto;border-radius:16px;padding:16px;max-height:85vh;overflow:auto}
+.box input,.box textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.order{width:100%;background:#22c55e;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="top"><div><b>Mobile<span>Nest</span></b><br><small>کرج | ارسال امروز</small></div><button class="cartBtn" onclick="openCart()">🛒 سبد <span id="cnt">0</span></button></div>
+<div class="search"><input id="q" oninput="render()" placeholder="🔍 جستجو کن... کابل، ایرپاد، پاوربانک"></div>
+<div class="cats" id="cats"></div>
+<div class="grid" id="list"></div>
+
+<div id="drawer"><div class="box">
+<h3>🛒 سبد خرید تو</h3><div id="cartList"></div>
+<hr style="margin:10px 0">
+<input id="name" placeholder="نام و نام خانوادگی">
+<input id="phone" placeholder="شماره موبایل">
+<textarea id="addr" placeholder="آدرس کامل"></textarea>
+<p id="total" style="font-weight:bold;margin:10px 0"></p>
+<button class="order" onclick="checkout()">ثبت سفارش و ارسال در واتساپ ✅</button>
+<button onclick="closeCart()" style="width:100%;margin-top:8px;padding:10px">بستن</button>
+</div></div>
+
+<script>
+const WA="989120000000"; // 👈 شماره خودت رو اینجا بذار
+const products=[
+{id:1,name:"کابل فست سامسونگ تایپ C",cat:"کابل و شارژر",price:290000,old:450000,img:"https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&auto=format&fit=crop"},
+{id:2,name:"ایرپاد پرو بلوتوثی",cat:"هندزفری",price:990000,old:1800000,img:"https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&auto=format&fit=crop"},
+{id:3,name:"پاوربانک 20000 شیائومی",cat:"پاوربانک",price:890000,old:1400000,img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600&auto=format&fit=crop"},
+{id:4,name:"هندزفری سیمی تایپ C",cat:"هندزفری",price:190000,old:350000,img:"https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&auto=format&fit=crop"},
+{id:5,name:"شارژر فست 25 وات",cat:"کابل و شارژر",price:390000,old:600000,img:"https://images.unsplash.com/photo-1600490722773-35753aea6332?w=600&auto=format&fit=crop"},
+{id:6,name:"قاب + گلس گوشی",cat:"قاب و گلس",price:250000,old:400000,img:"https://images.unsplash.com/photo-1541877944-ac82a091518a?w=600&auto=format&fit=crop"},
+];
+let cat="همه", cart=[];
+const cats=["همه","کابل و شارژر","هندزفری","پاوربانک","قاب و گلس"];
+document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c==cat?'active':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+function fmt(n){return n.toLocaleString('fa-IR')}
+function render(){
+let q=document.getElementById('q').value;
+let f=products.filter(p=>(cat=="همه"||p.cat==cat)&&p.name.includes(q));
+document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c==cat?'active':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+document.getElementById('list').innerHTML=f.map(p=>`<div class="card"><img src="${p.img}"><div class="b"><h3>${p.name}</h3><div><span class="old">${fmt(p.old)}</span> <span class="price">${fmt(p.price)} تومان</span></div><button class="add" onclick="add(${p.id})">افزودن به سبد 🛒</button></div></div>`).join('')||"<p style='padding:20px'>چیزی پیدا نشد</p>";
+}
+function add(id){cart.push(products.find(p=>p.id==id));document.getElementById('cnt').innerText=cart.length;alert("به سبد اضافه شد ✅")}
+function openCart(){
+document.getElementById('drawer').style.display='block';
+let total=cart.reduce((s,p)=>s+p.price,0);
+document.getElementById('cartList').innerHTML=cart.length?cart.map((p,i)=>`<div style="display:flex;justify-content:space-between;margin:6px 0"><span>${p.name}</span><span>${fmt(p.price)} <button onclick="cart.splice(${i},1);openCart();document.getElementById('cnt').innerText=cart.length">❌</button></span></div>`).join(''):"سبد خالیه";
+document.getElementById('total').innerText="مبلغ کل: "+fmt(total)+" تومان";
+}
+function closeCart(){document.getElementById('drawer').style.display='none'}
+function checkout(){
+if(!cart.length)return alert("سبد خالیه");
+let n=document.getElementById('name').value,ph=document.getElementById('phone').value,ad=document.getElementById('addr').value;
+let txt=`سفارش جدید از سایت MobileNest\nنام: ${n}\nموبایل: ${ph}\nآدرس: ${ad}\n---\n`+cart.map(p=>p.name+" - "+fmt(p.price)).join("\n")+`\n---\nمبلغ کل: ${fmt(cart.reduce((s,p)=>s+p.price,0))} تومان`;
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(txt));
+}
+render();
+</script>
+</body>
+</html>
